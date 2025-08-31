@@ -1,0 +1,11 @@
+.idea
+build
+cmake-build-debug
+.vscode
+bin
+send_test
+test
+data
+*.so
+logs
+*.swp

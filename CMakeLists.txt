@@ -1,0 +1,25 @@
+project(bit_auto)
+cmake_minimum_required(VERSION 3.5)
+#set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+set(CMAKE_INSTALL_PREFIX ${CMAKE_SOURCE_DIR})
+
+include_directories(common_files)
+include_directories(/usr/include/pcl-1.7)
+include_directories(/usr/include/eigen3)
+include_directories(/usr/include/common)
+include_directories(/usr/local/include/pcl-1.7)
+#SET(CMAKE_CXX_COMPILER "/usr/bin/g++")
+
+link_directories(${CMAKE_CURRENT_SOURCE_DIR}/common_files)
+
+set(ALL_PROJECT_TOPLEVEL_PATH "/home/robot/Documents/bit_dnet" CACHE INTERNAL "env_val" FORCE)
+
+add_subdirectory(common_files)
+add_subdirectory(plan)
+add_subdirectory(control)
+add_subdirectory(log_gis)
+add_subdirectory(platform_ctrl)
+add_subdirectory(InsInfo)
+add_subdirectory(HMI_ctrl)
+add_subdirectory(monitor)
+#add_subdirectory(test)

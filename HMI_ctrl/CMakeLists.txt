@@ -1,0 +1,45 @@
+CMAKE_MINIMUM_REQUIRED(VERSION 2.8)
+PROJECT(HMI_ctrl)
+
+set(CMAKE_BUILD_TYPE "Debug")
+# SET(CMAKE_CXX_FLAGS_DEBUG "$ENV{CXXFLAGS} -O0 -Wall -g2 -ggdb")
+# SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS} -O3 -Wall")
+add_definitions(-std=c++11)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -g")
+
+
+SET(SOURCES_LIST
+	HMI_module.cpp
+	HMI_main.cpp
+)
+
+INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR})
+# INCLUDE_DIRECTORIES(/usr/include)
+# INCLUDE_DIRECTORIES(/usr/include/boost)
+INCLUDE_DIRECTORIES(/usr/include/pcl-1.7/)
+INCLUDE_DIRECTORIES(/usr/include/eigen3/)
+INCLUDE_DIRECTORIES(/usr/include/libxml2/)
+# INCLUDE_DIRECTORIES(/usr/include/c++/4.4.4/)
+# INCLUDE_DIRECTORIES(/usr/local/include)
+# INCLUDE_DIRECTORIES(/usr/local/include/pcl-1.7/)
+# INCLUDE_DIRECTORIES(/usr/local/include/eigen3/)
+
+# LINK_DIRECTORIES(/usr/local/lib)
+# LINK_DIRECTORIES(/usr/lib)
+# LINK_DIRECTORIES(/usr/lib/x86_64-linux-gnu/)
+LINK_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR})
+# LINK_DIRECTORIES(${ALL_PROJECT_TOPLEVEL_PATH}/lib-kylin/)
+#ADD_DEFINITIONS("-std=c++0x")
+
+##
+## Define targets.
+##
+# SET(EXECUTABLE_OUTPUT_PATH ${ALL_PROJECT_TOPLEVEL_PATH}/bin)
+ADD_EXECUTABLE(HMI_ctrl_main ${SOURCES_LIST})
+
+TARGET_LINK_LIBRARIES(HMI_ctrl_main common common++)
+TARGET_LINK_LIBRARIES(HMI_ctrl_main xml2)
+TARGET_LINK_LIBRARIES(HMI_ctrl_main dnet)
+TARGET_LINK_LIBRARIES(HMI_ctrl_main pthread)
+
+

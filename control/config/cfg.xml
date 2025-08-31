@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<kp_angle_highspeed>0.3</kp_angle_highspeed>
+<kp_angle_lowspeed>0.4</kp_angle_lowspeed>
+<kp_angle_personfollow_lowspeed>1.8</kp_angle_personfollow_lowspeed>
+<kp_angle_personfollow_highspeed>0.55</kp_angle_personfollow_highspeed>
+<kp_angle_vehiclefollow>0.3</kp_angle_vehiclefollow>
+<speed_change_limit_ms>0.6</speed_change_limit_ms>
+<kp_position_person_vehicle>72</kp_position_person_vehicle>
+<kp_position_traj>40</kp_position_traj>

@@ -1,0 +1,17 @@
+%YAML:1.0
+---
+# @note: 2020-05-15 add
+# +逆时针旋转雷达 使得车运行时偏左, -顺时针旋转雷达
+# 用于解决自主跑时航线偏的问题.根据偏左偏右适当调整
+m_theta: 0
+target_theta: 0
+kp: -0.5
+ki: 0.0
+kd: 0.0
+
+# 弹坑，障碍限速 m/s
+obstacle_hole_speed: 1.8
+
+viusal_debug: 1
+
+scan_filter_flag: 0
