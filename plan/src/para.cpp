@@ -1,6 +1,6 @@
 #include <fstream>
 #include "para.h"
-
+#include <iostream>
 using namespace std;
 
 
@@ -419,6 +419,156 @@ cv::Point2d calcTwoMinTurnRadii(CvPoint* RoadPts)
 	return cv::Point2d(left_min_turn_radius, right_min_turn_radius);
 }
 
+float calculate_line_curve(CvPoint* gis_center_line, int nearest_index,double current_distance, int dis_index)
+{
+    // current_distance是栅格坐标
+    if (current_distance < 2/0.02){
+        return 0.0;
+    }
+
+    // 初始化变量
+    float max_angle_change = 0.0f;
+
+    // 计算平均点间距
+    float avg_point_distance = current_distance / (dis_index - nearest_index);
+
+    // 选择适当的采样间隔（对于点密度不同的轨迹进行标准化）
+    float sample_distance = 2.0f; // 采样间隔为0.3米
+    int sampling_interval = std::max(1, static_cast<int>(std::round(sample_distance/0.02 / avg_point_distance)));
+
+    float sum_angle = 0;
+    float num = 0;
+
+    // 根据采样间隔估算曲率
+    if (dis_index - nearest_index >= 2 * sampling_interval + 1)
+    {
+        for (int i = nearest_index + 2 * sampling_interval; i <= dis_index; i += sampling_interval)
+        {
+            // 使用间隔 sampling_interval 的点来计算方向
+            cv::Point2f vec1(gis_center_line[i - sampling_interval].x - gis_center_line[i - 2 * sampling_interval].x,
+                             gis_center_line[i - sampling_interval].y - gis_center_line[i - 2 * sampling_interval].y);
+            cv::Point2f vec2(gis_center_line[i].x - gis_center_line[i - sampling_interval].x,
+                             gis_center_line[i].y - gis_center_line[i - sampling_interval].y);
+
+            float len1 = cv::norm(vec1);
+            float len2 = cv::norm(vec2);
+
+            if (len1 < 1e-6 || len2 < 1e-6)
+            {
+                continue;
+            }
+
+            float angle1 = atan2(vec1.y, vec1.x);
+            float angle2 = atan2(vec2.y, vec2.x);
+
+            float angle_diff = std::abs(angle2 - angle1);
+            if (angle_diff > M_PI)
+            {
+                angle_diff = 2 * M_PI - angle_diff;
+            }
+            max_angle_change = std::max(max_angle_change, angle_diff);
+        }
+    }
+	   // 将弧度/米转换为度/米
+	
+    float equivalent_angle = max_angle_change * 180.0f / M_PI;
+    // 返回缩放系数
+    return equivalent_angle;
+}
+
+/*将gis中心线缩短至前方45米之内，并根据曲率在拐弯出，缩短距离*/
+void adjustCenterLine(CvPoint* gis_center_line)
+{
+    // 第一步：找到离车辆最近的路径点，参考 SelectNearestWay 函数
+    double distancemin = 1e7;
+    int nearest_index = 0;
+    float gis_total_dis = 0;
+	float search_range = 45;  /*前方总长度45*/
+	float calculate_curve_range = 15; /*根据前方10米远的距离缩放gis线长度*/
+	float mincurve = 0.0; /*曲线段转角最小值*/
+	float maxcurve = 50.0;/*曲线段转角最大值*/
+
+    for (int i = 0; i < 301; i++)
+    {
+        double distance = std::sqrt(((double)gis_center_line[i].x - 1500) * ((double)gis_center_line[i].x - 1500) +
+                                    ((double)gis_center_line[i].y - 1000) * ((double)gis_center_line[i].y - 1000));
+        if (distance < distancemin)
+        {
+            distancemin = distance;
+            nearest_index = i;
+            gis_total_dis += distance;
+        }
+    }
+
+    // 第二步：从最近点开始累加距离，累加距离小于45米
+    double current_distance = 0.0;
+    int search_range_index = 0;
+  	int curve_range_index = 0;
+
+	float range = search_range / 0.02;
+    for (int i = nearest_index; i < 300; i++)
+    {
+        double dx = static_cast<double>(gis_center_line[i + 1].x - gis_center_line[i].x);
+        double dy = static_cast<double>(gis_center_line[i + 1].y - gis_center_line[i].y);
+        double segment_distance = std::sqrt(dx * dx + dy * dy);
+
+        current_distance += segment_distance;
+		
+      	if (segment_distance != 0)
+        {
+            search_range_index = i;           
+        }
+
+        if (current_distance >= range) {
+            break;
+        }
+    }
+	std::cout <<"current_distance:"<<current_distance<<std::endl;
+
+    // 第二步：从最近点开始累加距离，找到向前 10米的目标点
+    
+    range = calculate_curve_range / 0.02;
+    current_distance = 0.0;
+ 
+    for (int i = nearest_index; i < 300; i++)
+    {
+        double dx = static_cast<double>(gis_center_line[i + 1].x - gis_center_line[i].x);
+        double dy = static_cast<double>(gis_center_line[i + 1].y - gis_center_line[i].y);
+        double segment_distance = std::sqrt(dx * dx + dy * dy);
+
+        current_distance += segment_distance;
+   
+        if (segment_distance != 0)
+        {
+            curve_range_index = i;            
+        }
+        if (current_distance >= range) {
+            break;
+        }
+    }
+    
+    // 第三步
+    float equivalent_angle = calculate_line_curve(gis_center_line, nearest_index,current_distance,curve_range_index);
+	std::cout <<"equivalent_angle:"<<equivalent_angle <<std::endl;
+    // 根据曲率计算衰减系数
+    float curvature_decay = 1.0f;
+	float decay_factor = 0.6;/*衰减因子*/
+    if (equivalent_angle > mincurve)
+    {
+        float clamped_curve = std::min(maxcurve, equivalent_angle);
+        curvature_decay = (maxcurve - clamped_curve) / (maxcurve - mincurve) *decay_factor;
+    }
+
+    int goal_index = (search_range_index-nearest_index) * curvature_decay + nearest_index;
+	std::cout <<"goal_index:"<<goal_index<<std::endl;
+	std::cout <<"nearest_index:"<<nearest_index<<std::endl;
+	std::cout <<"search_range_index:"<<search_range_index<<std::endl;
+	std::cout <<"curvature_decay:"<<curvature_decay<<std::endl;
+	for(int i=goal_index;i <301;i++)
+	{
+		gis_center_line[i] = gis_center_line[goal_index];
+	}
+}
 
 /**
  * @brief: 获取平行线
@@ -435,6 +585,7 @@ cv::Point2d calcTwoMinTurnRadii(CvPoint* RoadPts)
  */
 int getParaLines(CvPoint cline[301], int CurveDist, int leftlen, int rightlen, CvPoint plines[100][301], int &num, int &id, int &speedlimit)
 {
+	adjustCenterLine(cline);
 	// param
 	//int CurveDist = 20; // 0.4m
 	//int CrossThre = 100; // 2m

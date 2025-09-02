@@ -16,3 +16,5 @@ int FindMinDisID(CvPoint2D64f* pts, int minID, int maxID, double centerX, double
 int FindMinDisID(CvPoint* pts, int minID, int maxID, int centerX, int centerY);
 int getParaLines(CvPoint cline[301], int CurveDist, int leftlen, int rightlen, CvPoint plines[100][301], int &num, int &id, int &speedlimit);
 int getParaLine(CvPoint cline[301], CvPoint pt, CvPoint plines[3][301]);
+float calculate_line_curve(CvPoint* gis_center_line, int nearest_index,double current_distance, int dis_index);
+void adjustCenterLine(CvPoint* gis_center_line);

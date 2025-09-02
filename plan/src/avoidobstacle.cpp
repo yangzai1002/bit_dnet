@@ -83,8 +83,8 @@ void avoidobstacle::processLaser(CvPoint roadpts[301]){
 		TargetPointDiss = 52;
 
 	//短间隔连续 U-turn， 前瞻调整
-    	if(follow_gis_navCircle_)
-        	TargetPointDiss = 15;
+    if(follow_gis_navCircle_)
+        TargetPointDiss = 15;
 	//弹坑点，避障点前瞻调整
 	if(avoidobstacle_hole_flag == 1)
 		TargetPointDiss = 15;

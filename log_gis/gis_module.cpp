@@ -548,17 +548,12 @@ void GISModule::pub_gis(double x, double y, int sentpath)
                 r_hermite.set_only_id_match_first_flag(true);
             }
         } else {
-            for (int i = 0; i < 101; i++)
+            for (int i = 0; i < 301; i++)
             {
                 pub_msg.x[i] = tf.xNavigationPointCoordianteToBeSent[i];
                 pub_msg.y[i] = tf.yNavigationPointCoordianteToBeSent[i];
                 // cout<<"sentarray["<<i<<"]"<<pub_msg.x[i]<<"  ,   "<<pub_msg.y[i]<<endl;
             };
-            for(int i =101;i<301;i++)
-            {
-                pub_msg.x[i] = tf.xNavigationPointCoordianteToBeSent[101];
-                pub_msg.y[i] = tf.yNavigationPointCoordianteToBeSent[101];
-            }
             pub_msg.far_point_flag = 0;
         }
         // TODO publish git msg result

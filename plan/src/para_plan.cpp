@@ -211,6 +211,8 @@ void para_plan::SelectSentWay(CvPoint plines[100][301], int lines_num, int neare
     delete[] Lanecost;
     delete[] Rankdistance;
     delete[] Distancecost;
+    delete[] ObstacleDiscost;
+    delete[] Maxcost;
 
     if (g_best_id_last == -1) 
         g_best_id_last = best_id;
@@ -463,7 +465,7 @@ long int para_plan::processGisSpeed() {
             else if (distancefront > 1900) distancefront = 1900;
 
             g_distancefront = distancefront;
-		sent_speed = (distancefront/1900.0)*sent_speed;
+		    sent_speed = (distancefront/1900.0)*sent_speed;
             //is_estop = false;
             if (estop_cnt >= 3) {
 
